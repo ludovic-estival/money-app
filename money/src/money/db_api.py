@@ -1,6 +1,7 @@
 """API to communicate with the database"""
 
 import sqlite3
+from collections import defaultdict
 from money.db_connector import Category, Operation
 
 
@@ -8,7 +9,12 @@ def get_category(conn: sqlite3.Connection, name: str) -> Category | None:
     """Checks if a category exists then returns it or None otherwise."""
     cursor = conn.cursor()
     st = "SELECT locked FROM Category WHERE name = ?;"
-    cursor.execute(st, [name,])
+    cursor.execute(
+        st,
+        [
+            name,
+        ],
+    )
     row = cursor.fetchone()
 
     if not row:
@@ -21,11 +27,17 @@ def add_category(conn: sqlite3.Connection, name: str):
     if not get_category(conn, name):
         cursor = conn.cursor()
         st = "INSERT INTO Category (name) VALUES (?);"
-        cursor.execute(st, [name,])
+        cursor.execute(
+            st,
+            [
+                name,
+            ],
+        )
 
 
 def edit_category(
-    conn: sqlite3.Connection, name: str, change_lock: bool = False) -> bool:
+    conn: sqlite3.Connection, name: str, change_lock: bool = False
+) -> bool:
     """Changes a category. Returns True if changes where made, False otherwise."""
 
     category = get_category(conn, name)
@@ -43,7 +55,13 @@ def edit_category(
             new_lock = 0
 
         st = "UPDATE Category SET locked = ? WHERE name = ?;"
-        cursor.execute(st, [new_lock, name,])
+        cursor.execute(
+            st,
+            [
+                new_lock,
+                name,
+            ],
+        )
         changes_made = True
 
     return changes_made
@@ -57,7 +75,12 @@ def delete_category(conn: sqlite3.Connection, name: str):
 
     cursor = conn.cursor()
     st = "DELETE FROM Category WHERE name = ?;"
-    cursor.execute(st, [name,])
+    cursor.execute(
+        st,
+        [
+            name,
+        ],
+    )
 
 
 def add_operation(conn: sqlite3.Connection, op: Operation):
@@ -77,6 +100,59 @@ def add_operation(conn: sqlite3.Connection, op: Operation):
     cursor.execute(st, [op.amount, op.year, op.month, op.category, op.comment])
 
 
-# ajouter une fonction pour récupérer toutes les opérations d'une période
-# voir pour les méthodes pour les tableaux
-# penser aux tests unitaires
+def get_total_by_category_by_month(
+    conn: sqlite3, year: int, condition: str
+) -> dict[str, dict[int, float]]:
+    """Returns total from each categories for each month of a given year."""
+
+    cursor = conn.cursor()
+    st = """
+    SELECT SUM(amount) AS total, month, category 
+    FROM Operation
+    WHERE year = ?
+    AND amount {condition}
+    GROUP BY month, category 
+    ORDER BY month;
+    """
+    cursor.execute(
+        st.format(condition=condition),
+        [
+            year,
+        ],
+    )
+    rows = cursor.fetchall()
+
+    data = defaultdict(dict)
+
+    for total, month, category in rows:
+        data[category][int(month)] = total
+
+    return data
+
+
+def get_operations(
+    conn: sqlite3.Connection, month: int, year: int
+) -> list[tuple[float, str, str]]:
+    """Returns all operations from a given date."""
+
+    cursor = conn.cursor()
+    st = """
+    SELECT amount, category, comment 
+    FROM Operation 
+    WHERE month = ? AND year = ?
+    ORDER BY amount DESC;
+    """
+    cursor.execute(
+        st,
+        [
+            month,
+            year,
+        ],
+    )
+    rows = cursor.fetchall()
+    operations = []
+
+    for amount, category, comment in rows:
+        operations.append((amount, category, comment))
+
+    return operations

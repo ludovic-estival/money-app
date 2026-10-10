@@ -2,13 +2,13 @@
 
 import datetime
 import sqlite3
-from pathlib import Path
 from typing import Annotated, Optional
 from rich.console import Console
-from rich.table import Table
 import typer
-from money.db_connector import get_connection, Operation
+import questionary
 import money.db_api as db
+from money.tables import create_annual_table, create_monthly_table
+from money.db_connector import get_connection, Operation
 
 
 app = typer.Typer()
@@ -34,7 +34,9 @@ def check_year(year: int):
         raise typer.Exit()
 
 
-@app.command()
+# Without changing the context, negative numbers are interpreted
+# as options
+@app.command(context_settings={"ignore_unknown_options": True})
 def add(
     amount: Annotated[float, typer.Argument(help="Montant de l'opération")],
     category: Annotated[str, typer.Argument(help="Catégorie")],
@@ -64,10 +66,11 @@ def cat_delete(name: Annotated[str, typer.Argument(help="Nom")]):
 
     with get_connection(DB_PATH) as conn:
         try:
-            db.delete_category(conn, name)
-            console.print("Catégorie supprimée", style="green")
+            if questionary.confirm("Confirmer la suppression").ask():
+                db.delete_category(conn, name)
+                console.print("Catégorie supprimée", style="green")
         except ValueError as e:
-            console.print(f"Erreur : {e}", style="red")       
+            console.print(f"Erreur : {e}", style="red")      
 
 @app.command()
 def cat_edit(
@@ -80,8 +83,9 @@ def cat_edit(
 
     with get_connection(DB_PATH) as conn:
         try:
-            db.edit_category(conn, name, change_lock)
-            console.print("Catégorie modifiée", style="green")
+            if questionary.confirm("Confirmer la modification").ask():
+                db.edit_category(conn, name, change_lock)
+                console.print("Catégorie modifiée", style="green")
         except (ValueError, sqlite3.Error) as e:
             console.print(f"Erreur : {e}", style="red")
             raise typer.Exit(1) from e
@@ -103,38 +107,38 @@ def cat(name: Annotated[str, typer.Argument(help="Nom")]):
             raise typer.Exit()
 
         # Category does not exist
-        db.add_category(conn, name)
-        console.print(f"Catégorie {name} ajoutée", style="green")
+        if questionary.confirm("Confirmer l'ajout").ask():
+            db.add_category(conn, name)
+            console.print(f"Catégorie {name} ajoutée", style="green")
 
 
 @app.command()
 def show_month(
     month: Annotated[Optional[int], typer.Option(help="Mois")] = CURRENT_MONTH,
     year: Annotated[Optional[int], typer.Option(help="Année")] = CURRENT_YEAR,
-    export: Annotated[Optional[bool], typer.Option(help="Exporter en PNG")] = False,
 ):
     """Affiche les statistiques d'un mois. Utilise le mois et l'année actuel si non fournis."""
 
     # dépenses et gains du mois en € par catégories
 
+    with get_connection(DB_PATH) as conn:
+        ops = db.get_operations(conn, month, year)
+        table = create_monthly_table(ops, year, month)
+        console.print(table)
+
 
 @app.command()
-def show_year(
-    year: Annotated[Optional[int], typer.Option(help="Année")] = CURRENT_YEAR,
-    export: Annotated[Optional[bool], typer.Option(help="Exporter en PNG")] = False,
-):
+def show_year(year: Annotated[Optional[int], typer.Option(help="Année")] = CURRENT_YEAR):
     """Affiche les statistiques d'une année. Utilise l'année actuelle si non fournie."""
 
-    # dépenses et gains annuels par catégories : tableau en € et % plus graphique si possible
-    # dépenses et gains de tous les mois en € par catégories
-
-
-@app.command()
-def csv(file: Annotated[Path, typer.Argument(help="Chemin du fichier CSV")]):
-    """Importe les opérations depuis un fichier CSV. Les catégories sont ajoutées automatiquement."""
-
-    # créer une catégorie si elle n'existe pas
-
+    with get_connection(DB_PATH) as conn:
+        for condition, title in (
+            ("> 0", f"Revenus {year}"),
+            ("< 0", f"Dépenses {year}"),
+        ):
+            ops = db.get_total_by_category_by_month(conn, year, condition)
+            table = create_annual_table(ops, title)
+            console.print(table)
 
 if __name__ == "__main__":
     app()

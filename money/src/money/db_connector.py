@@ -47,7 +47,6 @@ class Operation:
     month: int
     year: int
     comment: str = ""
-    id_ope: int = None # no id if not in the database
 
 
 @contextmanager
