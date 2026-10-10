@@ -1,0 +1,19 @@
+[project]
+name = "money"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "pytest>=9.1.1",
+    "questionary>=2.1.1",
+    "typer>=0.27.3",
+]
+
+[project.scripts]
+money = "money.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["pytest"]
