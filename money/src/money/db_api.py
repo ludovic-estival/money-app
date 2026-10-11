@@ -135,10 +135,11 @@ def get_categories(conn: sqlite3.Connection) -> list[tuple[Category, int]]:
 
     cursor = conn.cursor()
     st = """
-    SELECT C.name, COUNT(O.id), C.locked AS total FROM category C
-    JOIN Operation O
+    SELECT C.name, COUNT(O.id), C.locked FROM category C
+    LEFT JOIN Operation O
     ON C.name = O.category
-    GROUP BY C.name, C.locked;
+    GROUP BY C.name, C.locked
+    ORDER BY C.name ASC;
     """
 
     cursor.execute(st)
