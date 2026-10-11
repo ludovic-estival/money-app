@@ -7,9 +7,8 @@ from rich.console import Console
 import typer
 import questionary
 import money.db_api as db
-from money.tables import create_annual_table, create_monthly_table
+import money.tables as tables
 from money.db_connector import get_connection, Operation
-
 
 app = typer.Typer()
 console = Console()
@@ -67,10 +66,19 @@ def cat_delete(name: Annotated[str, typer.Argument(help="Nom")]):
     with get_connection(DB_PATH) as conn:
         try:
             if questionary.confirm("Confirmer la suppression").ask():
-                db.delete_category(conn, name)
-                console.print("Catégorie supprimée", style="green")
+                ops = db.get_operations_from_category(conn, name)
+
+                if len(ops) > 0:
+                    console.print(
+                        f"Cette catégorie contient {len(ops)} opérations !", style="red"
+                    )
+
+                    if questionary.confirm("Confirmer la suppression").ask():
+                        db.delete_category(conn, name)
+                        console.print("Catégorie supprimée", style="green")
         except ValueError as e:
-            console.print(f"Erreur : {e}", style="red")      
+            console.print(f"Erreur : {e}", style="red")
+
 
 @app.command()
 def cat_edit(
@@ -89,6 +97,16 @@ def cat_edit(
         except (ValueError, sqlite3.Error) as e:
             console.print(f"Erreur : {e}", style="red")
             raise typer.Exit(1) from e
+
+
+@app.command()
+def all_cat():
+    """Affiche toutes les catégories."""
+
+    with get_connection(DB_PATH) as conn:
+        categories = db.get_categories(conn)
+        table = tables.create_categories_table(categories)
+        console.print(table)
 
 
 @app.command()
@@ -119,16 +137,16 @@ def show_month(
 ):
     """Affiche les statistiques d'un mois. Utilise le mois et l'année actuel si non fournis."""
 
-    # dépenses et gains du mois en € par catégories
-
     with get_connection(DB_PATH) as conn:
-        ops = db.get_operations(conn, month, year)
-        table = create_monthly_table(ops, year, month)
+        ops = db.get_operations_from_date(conn, month, year)
+        table = tables.create_monthly_table(ops, year, month)
         console.print(table)
 
 
 @app.command()
-def show_year(year: Annotated[Optional[int], typer.Option(help="Année")] = CURRENT_YEAR):
+def show_year(
+    year: Annotated[Optional[int], typer.Option(help="Année")] = CURRENT_YEAR,
+):
     """Affiche les statistiques d'une année. Utilise l'année actuelle si non fournie."""
 
     with get_connection(DB_PATH) as conn:
@@ -137,8 +155,9 @@ def show_year(year: Annotated[Optional[int], typer.Option(help="Année")] = CURR
             ("< 0", f"Dépenses {year}"),
         ):
             ops = db.get_total_by_category_by_month(conn, year, condition)
-            table = create_annual_table(ops, title)
+            table = tables.create_annual_table(ops, title)
             console.print(table)
+
 
 if __name__ == "__main__":
     app()

@@ -130,9 +130,55 @@ def get_total_by_category_by_month(
     return data
 
 
-def get_operations(
+def get_categories(conn: sqlite3.Connection) -> list[tuple[Category, int]]:
+    """Returns all categories and their number of operations."""
+
+    cursor = conn.cursor()
+    st = """
+    SELECT C.name, COUNT(O.id), C.locked AS total FROM category C
+    JOIN Operation O
+    ON C.name = O.category
+    GROUP BY C.name, C.locked;
+    """
+
+    cursor.execute(st)
+    rows = cursor.fetchall()
+    operations = []
+
+    for name, total, locked in rows:
+        c = Category(name, locked)
+        operations.append((c, total))
+
+    return operations
+
+
+def get_operations_from_category(conn: sqlite3.Connection, cat: str) -> list[Operation]:
+    """Returns all operations from a given category"""
+
+    if not get_category(conn, cat):
+        raise ValueError("la catégorie n'existe pas")
+
+    cursor = conn.cursor()
+    st = "SELECT amount, comment, year, month FROM Operation WHERE category = ?;"
+    cursor.execute(
+        st,
+        [
+            cat,
+        ],
+    )
+    rows = cursor.fetchall()
+    operations = []
+
+    for amount, comment, year, month in rows:
+        op = Operation(amount, cat, month, year, comment)
+        operations.append(op)
+
+    return operations
+
+
+def get_operations_from_date(
     conn: sqlite3.Connection, month: int, year: int
-) -> list[tuple[float, str, str]]:
+) -> list[Operation]:
     """Returns all operations from a given date."""
 
     cursor = conn.cursor()
@@ -153,6 +199,7 @@ def get_operations(
     operations = []
 
     for amount, category, comment in rows:
-        operations.append((amount, category, comment))
+        o = Operation(amount, category, month, year, comment)
+        operations.append(o)
 
     return operations

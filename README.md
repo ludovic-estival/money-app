@@ -14,29 +14,31 @@ Légendes :
 
 `add [amount] [category] <month> <year> <comment>`
 
+Si `month` et `year` ne sont pas précisés, utilise le jour actuel.
+
 ### Gérer les catégories
 
-Ajouter une catégorie (ou voir une catégorie existante) : `cat [name]`
+Ajouter une catégorie (ou voir une catégorie existante) : `cat [name] --show-all`
+
+`--show-all` affiche toutes les catégories à la place
 
 Supprimer une catégorie : `cat-delete [name]`
 
 Modifier une catégorie : `cat-edit [name] --change-lock`
 
-
+Voir toutes les catégories : `all-cat`
 
 ### Consulter les opérations d'un mois
 
-`show-month <month> <year> --export`
+`show-month <month> <year>`
+
+Si `month` et `year` ne sont pas précisés, utilise le jour actuel.
 
 ### Consulter les opérations d'une année
 
-`show-year <year> --export`
+`show-year <year>`
 
-### Importer depuis un CSV
-
-`csv [file]`
-
-
+Si `year` n'est pas précisée, utilise l'année actuelle.
 
 ## Développement local
 
