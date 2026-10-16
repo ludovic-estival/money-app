@@ -2,8 +2,10 @@
 
 import datetime
 import sqlite3
+from pathlib import Path
 from typing import Annotated, Optional
 from rich.console import Console
+from platformdirs import user_data_dir
 import typer
 import questionary
 import money.db_api as db
@@ -16,7 +18,12 @@ console = Console()
 CURRENT_DATE = datetime.datetime.now()
 CURRENT_MONTH = CURRENT_DATE.month
 CURRENT_YEAR = CURRENT_DATE.year
-DB_PATH = "money.db"
+
+# Linux: ~/.local/share/money
+# Windows: AppData\Local\money
+DB_DIR = Path(user_data_dir("money"))
+DB_DIR.mkdir(parents=True, exist_ok=True)
+DB_PATH = DB_DIR / "money.db"
 
 
 def check_month(month: int):

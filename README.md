@@ -1,5 +1,11 @@
 # Money App
 
+## Où est la base de données ?
+
+Linux : `~/.local/share/money`
+
+Windows : `AppData\Local\money`
+
 ## Commandes
 
 Légendes :
@@ -51,4 +57,7 @@ Bibliothèques utilisées :
 uv sync
 uv run pytest
 uv run python src/money/cli.py <ARGS>
+
+# Build
+uv run pyinstaller --onefile --name money --paths src src/money/cli.py
 ```
