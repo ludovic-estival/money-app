@@ -29,14 +29,14 @@ DB_PATH = DB_DIR / "money.db"
 def check_month(month: int):
     """Checks if a month is correct. Raises an exception otherwise."""
     if month < 0 or month > 12:
-        console.print("[red]Erreur: mois non valide.[/red]")
+        console.print("Erreur: mois non valide.", style="red")
         raise typer.Exit()
 
 
 def check_year(year: int):
     """Checks if a year is correct. Raises an exception otherwise."""
     if year < 0:
-        console.print("[red]Erreur: année non valide.[/red]")
+        console.print("Erreur: année non valide.", style="red")
         raise typer.Exit()
 
 
@@ -164,6 +164,26 @@ def show_year(
             ops = db.get_total_by_category_by_month(conn, year, condition)
             table = tables.create_annual_table(ops, title)
             console.print(table)
+
+
+@app.command()
+def delete(op: Annotated[int, typer.Argument(help="Numéro de l'opération")]):
+    """Supprime une opération"""
+
+    with get_connection(DB_PATH) as conn:
+        o = db.get_operation_from_id(conn, op)
+
+        if not o:
+            console.print("Erreur: opération non trouvée.", style="red")
+            raise typer.Exit()
+
+        console.print(
+            f"Opération trouvée: {o.amount} - {o.category} - {o.month}/{o.year}"
+        )
+
+        if questionary.confirm("Confirmer la suppression ?").ask():
+            db.delete_operation(conn, op)
+            console.print("Opération supprimée", style="green")
 
 
 if __name__ == "__main__":

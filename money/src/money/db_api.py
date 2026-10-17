@@ -184,7 +184,7 @@ def get_operations_from_date(
 
     cursor = conn.cursor()
     st = """
-    SELECT amount, category, comment 
+    SELECT amount, category, comment, id 
     FROM Operation 
     WHERE month = ? AND year = ?
     ORDER BY amount DESC;
@@ -199,8 +199,47 @@ def get_operations_from_date(
     rows = cursor.fetchall()
     operations = []
 
-    for amount, category, comment in rows:
-        o = Operation(amount, category, month, year, comment)
+    for amount, category, comment, op_id in rows:
+        o = Operation(amount, category, month, year, comment, op_id)
         operations.append(o)
 
     return operations
+
+
+def get_operation_from_id(conn: sqlite3.Connection, op_id: int) -> Operation | None:
+    """Gets an operation from its id"""
+
+    cursor = conn.cursor()
+    st = """
+    SELECT amount, category, month, year
+    FROM Operation 
+    WHERE id = ?;
+    """
+    cursor.execute(
+        st,
+        [
+            op_id,
+        ],
+    )
+    row = cursor.fetchone()
+
+    if not row:
+        return None
+
+    return Operation(row["amount"], row["category"], row["month"], row["year"])
+
+
+def delete_operation(conn: sqlite3.Connection, op_id: int):
+    """Removes an operation."""
+
+    if not get_operation_from_id(conn, op_id):
+        raise ValueError("l'opération n'existe pas")
+
+    cursor = conn.cursor()
+    st = "DELETE FROM Operation WHERE id = ?;"
+    cursor.execute(
+        st,
+        [
+            op_id,
+        ],
+    )

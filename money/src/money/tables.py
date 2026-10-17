@@ -33,6 +33,7 @@ def create_monthly_table(ops: list[Operation], year: int, month: int) -> Table:
     table.add_column("Catégorie", style="bold")
     table.add_column("Montant", justify="right")
     table.add_column("Commentaire", overflow="fold")
+    table.add_column("N°")
 
     grand_total = sum(o.amount for o in ops)
 
@@ -42,6 +43,7 @@ def create_monthly_table(ops: list[Operation], year: int, month: int) -> Table:
             escape(op.category or ""),
             f"[{style}]{op.amount:.2f}[/{style}]",
             escape(op.comment or ""),
+            f"{op.op_id}"
         )
 
     table.add_row(*["" for _ in range(1, 4)])

@@ -47,6 +47,7 @@ class Operation:
     month: int
     year: int
     comment: str = ""
+    op_id: int = None
 
 
 @contextmanager
