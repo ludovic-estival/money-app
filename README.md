@@ -22,6 +22,12 @@ Légendes :
 
 Si `month` et `year` ne sont pas précisés, utilise le jour actuel.
 
+### Supprimer une opération
+
+`delete [number]`
+
+`number` est obtenu via la commande `show-month`
+
 ### Gérer les catégories
 
 Ajouter une catégorie (ou voir une catégorie existante) : `cat [name] --show-all`
