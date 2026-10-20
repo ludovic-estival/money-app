@@ -1,4 +1,4 @@
-# Money App
+# Money App ![icon](./money/assets/icon.png)
 
 ## Où est la base de données ?
 
@@ -65,5 +65,5 @@ uv run pytest
 uv run python src/money/cli.py <ARGS>
 
 # Build
-uv run pyinstaller --onefile --name money --paths src src/money/cli.py
+uv run pyinstaller --onefile --name money --paths src src/money/cli.py --icon assets/icon.ico
 ```

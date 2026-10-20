@@ -23,7 +23,7 @@ jobs:
         run: uv sync --locked
 
       - name: Build de l'exécutable
-        run: uv run pyinstaller --onefile --name money --paths src src/money/cli.py
+        run: uv run pyinstaller --onefile --name money --paths src src/money/cli.py --icon assets/icon.png
 
       - name: Renommer l'artefact
         run: mv dist/money dist/money-linux-x86_64
