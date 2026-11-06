@@ -1,5 +1,6 @@
 """Money App entry point"""
 
+import os
 import datetime
 import sqlite3
 from pathlib import Path
@@ -15,6 +16,13 @@ from money.db_connector import get_connection, Operation
 app = typer.Typer()
 console = Console()
 
+env = os.getenv("MONEY_ENV", "production").lower()
+
+if env in ("dev", "development"):
+    db_name = "money_dev.db"
+else:
+    db_name = "money.db"
+
 CURRENT_DATE = datetime.datetime.now()
 CURRENT_MONTH = CURRENT_DATE.month
 CURRENT_YEAR = CURRENT_DATE.year
@@ -23,7 +31,7 @@ CURRENT_YEAR = CURRENT_DATE.year
 # Windows: AppData\Local\money
 DB_DIR = Path(user_data_dir("money"))
 DB_DIR.mkdir(parents=True, exist_ok=True)
-DB_PATH = DB_DIR / "money.db"
+DB_PATH = DB_DIR / db_name
 
 
 def check_month(month: int):
