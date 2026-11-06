@@ -52,6 +52,12 @@ Si `month` et `year` ne sont pas précisés, utilise le jour actuel.
 
 Si `year` n'est pas précisée, utilise l'année actuelle.
 
+### Consulter les dépenses moyennes d'une année
+
+`show-average <year>`
+
+Si `year` n'est pas précisée, utilise l'année actuelle.
+
 ## Développement local
 
 Bibliothèques utilisées :

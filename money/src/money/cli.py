@@ -194,5 +194,20 @@ def delete(op: Annotated[int, typer.Argument(help="Numéro de l'opération")]):
             console.print("Opération supprimée", style="green")
 
 
+@app.command()
+def show_average(
+    year: Annotated[Optional[int], typer.Option(help="Année")] = CURRENT_YEAR,
+):
+    """
+    Affiche la moyenne des dépenses par catégories pour une année.
+    Utilise l'année actuelle si non fournie.
+    """
+
+    with get_connection(DB_PATH) as conn:
+        averages = db.get_yearly_average_expenses(conn, year)
+        table = tables.create_average_table(averages, f"Dépenses moyennes de {year}")
+        console.print(table)
+
+
 if __name__ == "__main__":
     app()

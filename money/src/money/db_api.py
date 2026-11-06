@@ -243,3 +243,30 @@ def delete_operation(conn: sqlite3.Connection, op_id: int):
             op_id,
         ],
     )
+
+
+def get_yearly_average_expenses(
+    conn: sqlite3.Connection, year: int
+) -> list[tuple[str, float]]:
+    """Returns average expenses by categories for a given year."""
+    cursor = conn.cursor()
+    st = """
+    SELECT category, SUM(amount) / 12.0 AS total
+    FROM Operation 
+    WHERE year = ?
+    AND amount < 0
+    GROUP BY category
+    ORDER BY total ASC;
+    """
+    cursor.execute(
+        st,
+        [
+            year,
+        ],
+    )
+    rows = cursor.fetchall()
+
+    if not rows:
+        return None
+
+    return [(c, a) for c, a in rows]

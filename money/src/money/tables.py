@@ -43,7 +43,7 @@ def create_monthly_table(ops: list[Operation], year: int, month: int) -> Table:
             escape(op.category or ""),
             f"[{style}]{op.amount:.2f}[/{style}]",
             escape(op.comment or ""),
-            f"{op.op_id}"
+            f"{op.op_id}",
         )
 
     table.add_row(*["" for _ in range(1, 4)])
@@ -74,5 +74,19 @@ def create_annual_table(ops: dict[str, dict[int, float]], title: str) -> Table:
 
     table.add_row(*["" for _ in range(1, 16)])
     table.add_row("Total", *["" for _ in range(1, 13)], f"{grand_total:.2f}", "100 %")
+
+    return table
+
+
+def create_average_table(ops: list[tuple[str, float]], title: str) -> Table:
+    """Creates and returns a table for categories and their average expense amount."""
+
+    table = Table(title=title)
+    table.add_column("Catégorie", style="bold")
+    table.add_column("Total en €", justify="right", style="cyan")
+
+    for category, average in ops:
+        # average: converting to a positive number + round
+        table.add_row(category, f"{-average:.2f}")
 
     return table
