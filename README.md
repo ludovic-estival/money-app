@@ -58,11 +58,13 @@ Bibliothèques utilisées :
 - `Typer`
 - `questionary`
 
+Créer `money/.env` avec `MONEY_ENV=development`.
+
 ```bash
 # Depuis money/
 uv sync
 uv run pytest
-uv run python src/money/cli.py <ARGS>
+uv run --env-file .env python src/money/cli.py <ARGS> 
 
 # Build
 uv run pyinstaller --onefile --name money --paths src src/money/cli.py --icon assets/icon.ico
