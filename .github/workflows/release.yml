@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   release:
-    uses: ludovic-estival/ci-workflows/.github/workflows/python-release.yml@v1
+    uses: ludovic-estival/ci-workflows/.github/workflows/python-release.yml
     with:
       working-directory: money
       name: money
